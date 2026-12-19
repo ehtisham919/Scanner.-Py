@@ -20,6 +20,6 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          MIN_SCORE: "55"
+          MIN_SCORE: "70"
           TOP_N: "100"
           ENTRY_TF: "15m"
