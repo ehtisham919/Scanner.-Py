@@ -1,0 +1,26 @@
+name: backtest
+
+on:
+  workflow_dispatch: {}         # press "Run workflow" manually (takes about 10-20 minutes)
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scanner_all.py --backtest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_SCORE: "65"
+          TOP_N: "60"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-trades
+          path: charts/backtest_trades.csv
