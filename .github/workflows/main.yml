@@ -2,8 +2,17 @@ name: hourly-scan
 
 on:
   schedule:
-    - cron: "3 * * * *"        # every hour at minute 03 (after the 1H candle has closed)
-  workflow_dispatch: {}         # lets you press "Run workflow" manually to test
+    - cron: "2 * * * *"         # 3 triggers per hour: GitHub's scheduler is often late,
+    - cron: "9 * * * *"         # so the first one that actually starts does the scan
+    - cron: "16 * * * *"        # and the others stop in a few seconds (last_run.txt)
+  workflow_dispatch: {}         # press "Run workflow" to test (always scans)
+
+permissions:
+  contents: write               # needed to save last_run.txt
+
+concurrency:
+  group: hourly-scan
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -23,3 +32,9 @@ jobs:
           MIN_SCORE: "65"
           TOP_N: "100"
           ENTRY_TF: "15m"
+      - name: save last_run.txt
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add last_run.txt || true
+          git diff --cached --quiet || (git commit -m "last run [skip ci]" && git push)
