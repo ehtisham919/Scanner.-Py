@@ -2,13 +2,13 @@ name: hourly-scan
 
 on:
   schedule:
-    - cron: "2 * * * *"         # 3 triggers per hour: GitHub's scheduler is often late,
-    - cron: "9 * * * *"         # so the first one that actually starts does the scan
-    - cron: "16 * * * *"        # and the others stop in a few seconds (last_run.txt)
-  workflow_dispatch: {}         # press "Run workflow" to test (always scans)
+    - cron: "2 * * * *"
+    - cron: "9 * * * *"
+    - cron: "16 * * * *"
+  workflow_dispatch: {}
 
 permissions:
-  contents: write               # needed to save last_run.txt
+  contents: write
 
 concurrency:
   group: hourly-scan
