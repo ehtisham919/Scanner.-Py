@@ -1,0 +1,31 @@
+name: smc-full-setup-test
+on:
+  workflow_dispatch:
+jobs:
+  job:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python scanner_all.py --rev
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TOP_N: "40"
+          SKIP: "0"
+          TFS: "1h,2h,4h,12h"
+          SIGS: "baseline,smcfull,smcfull_ob,smcfull_mit,obdisp,obplain,smcbreaker,breakerplain"
+          MODES: "FIX2,TRAIL"
+      - run: python scanner_all.py --rev
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TOP_N: "40"
+          SKIP: "40"
+          TFS: "1h,2h,4h,12h"
+          SIGS: "baseline,smcfull,smcfull_ob,smcfull_mit,obdisp,obplain,smcbreaker,breakerplain"
+          MODES: "FIX2,TRAIL"
