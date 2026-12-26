@@ -1,0 +1,47 @@
+name: hourly-scan
+
+on:
+  schedule:
+    - cron: "16 * * * *"     # main run: 16 minutes past the hour = right after the 15m confirmation candle closed
+    - cron: "23 * * * *"     # fallback (only runs if the 16 run did not happen: last_run.txt stops duplicates)
+    - cron: "31 * * * *"     # second fallback
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: python scanner_all.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID_LEARN: ${{ secrets.TELEGRAM_CHAT_ID_LEARN }}
+          MIN_SCORE: "65"
+          TOP_N: "100"
+          ENTRY_TF: "15m"
+          WORKERS: "16"
+
+      - name: save last_run.txt
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add last_run.txt || true
+          git diff --cached --quiet || (git commit -m "last run [skip ci]" && git push)
