@@ -1,0 +1,28 @@
+name: voice-test
+on:
+  workflow_dispatch: {}
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install edge-tts requests
+      - name: send a test voice note to the learning chat
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID_LEARN: ${{ secrets.TELEGRAM_CHAT_ID_LEARN }}
+        run: |
+          python - <<'PY'
+          import asyncio, os, subprocess, requests, edge_tts
+          text = "السلام علیکم۔ یہ آواز کا ٹیسٹ ہے۔ بی ٹی سی۔ ایک گھنٹے کے چارٹ پر خریداری کا سیٹ اپ بنا ہے۔ یہ تعلیمی تجزیہ ہے، مالی مشورہ نہیں۔"
+          asyncio.run(edge_tts.Communicate(text, "ur-PK-AsadNeural").save("t.mp3"))
+          subprocess.run(["ffmpeg","-y","-loglevel","error","-i","t.mp3","-c:a","libopus","-b:a","32k","t.ogg"], check=True)
+          tok, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID_LEARN"]
+          r = requests.post(f"https://api.telegram.org/bot{tok}/sendVoice", data={"chat_id": chat, "caption": "voice test"}, files={"voice": open("t.ogg","rb")}, timeout=60)
+          print("telegram:", r.status_code)
+          PY
