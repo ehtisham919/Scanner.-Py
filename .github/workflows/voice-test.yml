@@ -21,8 +21,13 @@ jobs:
           import asyncio, os, subprocess, requests, edge_tts
           text = "السلام علیکم۔ یہ آواز کا ٹیسٹ ہے۔ بی ٹی سی۔ ایک گھنٹے کے چارٹ پر خریداری کا سیٹ اپ بنا ہے۔ یہ تعلیمی تجزیہ ہے، مالی مشورہ نہیں۔"
           asyncio.run(edge_tts.Communicate(text, "ur-PK-AsadNeural").save("t.mp3"))
-          subprocess.run(["ffmpeg","-y","-loglevel","error","-i","t.mp3","-c:a","libopus","-b:a","32k","t.ogg"], check=True)
+          import shutil
+          path, api, field = "t.mp3", "sendAudio", "audio"
+          if shutil.which("ffmpeg"):
+              subprocess.run(["ffmpeg","-y","-loglevel","error","-i","t.mp3","-c:a","libopus","-b:a","32k","t.ogg"], check=True)
+              path, api, field = "t.ogg", "sendVoice", "voice"
+          print("using", api)
           tok, chat = os.environ["TELEGRAM_BOT_TOKEN"], os.environ["TELEGRAM_CHAT_ID_LEARN"]
-          r = requests.post(f"https://api.telegram.org/bot{tok}/sendVoice", data={"chat_id": chat, "caption": "voice test"}, files={"voice": open("t.ogg","rb")}, timeout=60)
+          r = requests.post(f"https://api.telegram.org/bot{tok}/{api}", data={"chat_id": chat, "caption": "voice test"}, files={field: open(path,"rb")}, timeout=60)
           print("telegram:", r.status_code)
           PY
